@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Christmas Date Invitation</title>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:"Segoe UI",sans-serif}
+html,body{width:100%;height:100%;overflow:hidden;background:#000}
+
+.page{
+  position:absolute;
+  inset:0;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background-size:cover;
+  background-position:center;
+  opacity:0;
+  pointer-events:none;
+  transition:opacity 1.2s ease;
+}
+.page.active{opacity:1;pointer-events:auto}
+
+.overlay{
+  position:relative;
+  z-index:5;
+  width:100%;
+  height:100%;
+  background:rgba(0,0,0,.45);
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  padding:20px;
+}
+
+h1,p{
+  color:white;
+  text-shadow:0 0 18px rgba(255,255,255,.8);
+  margin-bottom:20px;
+}
+
+input{
+  padding:12px;
+  border-radius:10px;
+  border:none;
+  font-size:18px;
+  width:220px;
+  text-align:center;
+}
+
+button{
+  padding:14px 32px;
+  border:none;
+  border-radius:30px;
+  font-size:20px;
+  cursor:pointer;
+  margin:12px;
+  transition:.3s;
+  box-shadow:0 0 20px rgba(255,255,255,.8);
+  min-width:130px;
+}
+button:hover{transform:scale(1.1)}
+
+.btn-yes{background:#2dff87;color:#003b1c;font-weight:700}
+.btn-no{background:#ff3b3b;color:#4a0000;font-weight:700}
+
+.error{color:#ff9aa2;margin-top:12px}
+
+.fade-in{animation:fade 2s ease}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+
+.button-group{margin-top:25px}
+
+/* Snowflake styling */
+.snowflake {
+  position: absolute;
+  top: -10px;
+  color: white;
+  font-size: 1em;
+  user-select: none;
+  pointer-events: none;
+  opacity: 0.8;
+  animation: fall linear infinite;
+}
+
+@keyframes fall {
+  0% { transform: translateY(0) translateX(0); }
+  100% { transform: translateY(110vh) translateX(30px); }
+}
+
+video{
+  width:100%;
+  height:100%;
+  object-fit:contain;
+}
+
+.hidden{display:none}
+</style>
+</head>
+
+<body>
+
+<!-- PAGE 1 -->
+<div id="page1" class="page active" style="background-image:url('images/IMG_6148.JPG')">
+  <div class="overlay fade-in">
+    <h1>Enter the PIN password</h1>
+    <input id="pin" type="password" placeholder="Enter PIN">
+    <button onclick="checkPin()">Unlock</button>
+    <div id="error" class="error hidden">Wrong PIN. Try again.</div>
+  </div>
+</div>
+
+<!-- PAGE 2 -->
+<div id="page2" class="page" style="background-image:url('images/IMG_6148.JPG')">
+  <div id="snowContainer"></div>
+  <div class="overlay fade-in">
+    <h1>Hi, baby! Are you ready for tomorrow?</h1>
+    <div class="button-group">
+      <button class="btn-yes" onclick="goPage(3)">YES</button>
+      <button class="btn-no" onclick="goPage('2_1')">NO</button>
+    </div>
+  </div>
+  <audio id="santa" src="images/🎅 Free Santa Sound Effect _ _Ho Ho Ho Merry Christmas_ 🎅.mp3"></audio>
+</div>
+
+<!-- PAGE 2.1 -->
+<div id="page2_1" class="page" style="background-image:url('images/IMG_6148.JPG')">
+  <div class="overlay fade-in">
+    <img src="images/IMG_6151.GIF" style="max-width:250px;border-radius:12px;margin-bottom:20px">
+    <p id="comfort1">Why baby? Is there a problem? Tell it to Aki po.</p>
+    <p id="comfort2" class="hidden">Is the problem resolved?</p>
+    <button id="comfortBtn" class="btn-yes hidden" onclick="goPage(3)">YES</button>
+  </div>
+</div>
+
+<!-- PAGE 3 -->
+<div id="page3" class="page">
+  <div class="overlay fade-in">
+    <img src="images/DATE PLANS.jpeg" style="max-width:80%;border-radius:20px;box-shadow:0 0 25px rgba(255,255,255,.8)">
+  </div>
+  <audio id="music" src="BACKGROUND_MUSIC_HERE" loop></audio>
+</div>
+
+<!-- PAGE 4 -->
+<div id="page4" class="page">
+  <div class="overlay fade-in">
+    <video src="images/5043280015291083917.mp4" autoplay controls></video>
+  </div>
+</div>
+
+<script>
+// Page navigation
+function showPage(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function checkPin(){
+  const pin=document.getElementById("pin").value;
+  if(pin==="051725"){
+    showPage("page2");
+    document.getElementById("santa").play();
+  }else{
+    document.getElementById("error").classList.remove("hidden");
+  }
+}
+
+function goPage(n){
+  if(n===3){
+    showPage("page3");
+    document.getElementById("music").play();
+    setTimeout(()=>{
+      document.getElementById("music").pause();
+      showPage("page4");
+    },30000);
+  }else{
+    showPage("page"+n);
+  }
+}
+
+// Comfort page timer
+let comfortTimerStarted=false;
+setInterval(()=>{
+  if(document.getElementById("page2_1").classList.contains("active") && !comfortTimerStarted){
+    comfortTimerStarted=true;
+    setTimeout(()=>{
+      document.getElementById("comfort1").classList.add("hidden");
+      document.getElementById("comfort2").classList.remove("hidden");
+      document.getElementById("comfortBtn").classList.remove("hidden");
+    },10000);
+  }
+},500);
+
+// Snowflake generator
+function createSnowflakes(num){
+  const container = document.getElementById('snowContainer');
+  for(let i=0;i<num;i++){
+    const flake = document.createElement('div');
+    flake.className = 'snowflake';
+    flake.style.left = Math.random()*100 + 'vw';
+    flake.style.fontSize = (10+Math.random()*20)+'px';
+    flake.style.animationDuration = (5+Math.random()*10)+'s';
+    flake.innerHTML = '❄';
+    container.appendChild(flake);
+  }
+}
+
+// Generate 50 snowflakes on Page 2
+createSnowflakes(50);
+</script>
+
+</body>
+</html>
